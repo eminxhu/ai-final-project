@@ -61,6 +61,16 @@ def 묶기(남김):
     return 결과
 
 
+def CSV_저장하기(남김):
+    """분류별 집계 결과를 집계결과.csv 파일로 저장한다."""
+    묶음 = 묶기(남김)
+    with open("집계결과.csv", "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["분류", "합계", "건수", "최댓값"])
+        for 분류 in sorted(묶음):
+            writer.writerow([분류] + 묶음[분류])
+
+
 def 표_찍기(제목, 표, 단위=""):
     print()
     print("[%s]" % 제목)
@@ -99,6 +109,7 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    CSV_저장하기(남김)
 
 
 if __name__ == "__main__":

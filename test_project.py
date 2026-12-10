@@ -1,5 +1,7 @@
+import csv
+
 import config
-from main import 정제
+from main import CSV_저장하기, 정제
 
 설정 = config.설정()
 
@@ -50,3 +52,25 @@ def test_쉼표가_포함된_금액도_정수로_변환한다():
     ], 설정)
     assert 남김 == [("2026-03-01", "식비", 10000)]
     assert sum(버림.values()) == 0
+
+
+def test_CSV_저장하기는_분류별_집계결과를_저장한다(tmp_path, monkeypatch):
+    남김 = [
+        ("2026-03-01", "식비", 5000),
+        ("2026-03-02", "교통", 1200),
+        ("2026-03-03", "식비", 7000),
+    ]
+    monkeypatch.chdir(tmp_path)
+
+    CSV_저장하기(남김)
+
+    파일 = tmp_path / "집계결과.csv"
+    assert 파일.exists()
+    with 파일.open(encoding="utf-8-sig", newline="") as f:
+        결과 = list(csv.reader(f))
+
+    assert 결과 == [
+        ["분류", "합계", "건수", "최댓값"],
+        ["교통", "1200", "1", "1200"],
+        ["식비", "12000", "2", "7000"],
+    ]
